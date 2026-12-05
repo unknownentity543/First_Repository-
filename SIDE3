@@ -3,18 +3,21 @@ import random
 
 def main():
     choices = ("rock", "paper", "scissors")
+    abbreviations = {"r": "rock", "p": "paper", "s": "scissors"}
     player_score = 0
     computer_score = 0
 
     print("Rock, Paper, Scissors! Type 'quit' to end the game.")
 
     while True:
-        player = input("Choose rock, paper, or scissors: ").strip().lower()
+        player_input = input("Choose rock (r), paper (p), or scissors (s): ").strip().lower()
 
-        if player == "quit":
+        if player_input == "quit":
             break
+
+        player = abbreviations.get(player_input, player_input)
         if player not in choices:
-            print("Invalid choice. Please enter rock, paper, scissors, or quit.")
+            print("Invalid choice. Enter r/p/s, rock/paper/scissors, or quit.")
             continue
 
         computer = random.choice(choices)
