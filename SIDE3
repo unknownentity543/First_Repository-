@@ -1,41 +1,63 @@
 import random
+import tkinter as tk
+
+
+class RockPaperScissors:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Rock Paper Scissors")
+        self.root.resizable(False, False)
+
+        self.choices = ("rock", "paper", "scissors")
+        self.player_score = 0
+        self.computer_score = 0
+
+        tk.Label(root, text="Rock Paper Scissors", font=("Arial", 18, "bold")).pack(pady=(15, 5))
+        tk.Label(root, text="Choose your move:", font=("Arial", 12)).pack(pady=5)
+
+        buttons = tk.Frame(root)
+        buttons.pack(pady=5)
+        for choice in self.choices:
+            tk.Button(
+                buttons,
+                text=choice.title(),
+                width=10,
+                command=lambda move=choice: self.play_round(move),
+            ).pack(side=tk.LEFT, padx=4)
+
+        self.result_label = tk.Label(root, text="", font=("Arial", 12), justify=tk.CENTER)
+        self.result_label.pack(pady=10)
+
+        self.score_label = tk.Label(root, text=self.score_text(), font=("Arial", 12, "bold"))
+        self.score_label.pack(pady=5)
+
+        tk.Button(root, text="Quit", width=10, command=root.destroy).pack(pady=(10, 15))
+
+    def score_text(self):
+        return f"You: {self.player_score}    Computer: {self.computer_score}"
+
+    def play_round(self, player):
+        computer = random.choice(self.choices)
+
+        if player == computer:
+            outcome = "It's a tie!"
+        elif (player, computer) in (("rock", "scissors"), ("paper", "rock"), ("scissors", "paper")):
+            self.player_score += 1
+            outcome = "You win this round!"
+        else:
+            self.computer_score += 1
+            outcome = "The computer wins this round!"
+
+        self.result_label.config(
+            text=f"You chose {player}; the computer chose {computer}.\n{outcome}"
+        )
+        self.score_label.config(text=self.score_text())
 
 
 def main():
-    choices = ("rock", "paper", "scissors")
-    abbreviations = {"r": "rock", "p": "paper", "s": "scissors"}
-    player_score = 0
-    computer_score = 0
-
-    print("Rock, Paper, Scissors! Type 'quit' to end the game.")
-
-    while True:
-        player_input = input("Choose rock (r), paper (p), or scissors (s): ").strip().lower()
-
-        if player_input == "quit":
-            break
-
-        player = abbreviations.get(player_input, player_input)
-        if player not in choices:
-            print("Invalid choice. Enter r/p/s, rock/paper/scissors, or quit.")
-            continue
-
-        computer = random.choice(choices)
-        print(f"You chose {player}; the computer chose {computer}.")
-
-        if player == computer:
-            print("It's a tie!")
-        elif (player, computer) in (("rock", "scissors"), ("paper", "rock"), ("scissors", "paper")):
-            player_score += 1
-            print("You win this round!")
-        else:
-            computer_score += 1
-            print("The computer wins this round!")
-
-        print(f"Score — You: {player_score} | Computer: {computer_score}\n")
-
-    print("Game over!")
-    print(f"Final score — You: {player_score} | Computer: {computer_score}")
+    root = tk.Tk()
+    RockPaperScissors(root)
+    root.mainloop()
 
 
 if __name__ == "__main__":
