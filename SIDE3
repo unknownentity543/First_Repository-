@@ -1,1 +1,39 @@
+import random
 
+
+def main():
+    choices = ("rock", "paper", "scissors")
+    player_score = 0
+    computer_score = 0
+
+    print("Rock, Paper, Scissors! Type 'quit' to end the game.")
+
+    while True:
+        player = input("Choose rock, paper, or scissors: ").strip().lower()
+
+        if player == "quit":
+            break
+        if player not in choices:
+            print("Invalid choice. Please enter rock, paper, scissors, or quit.")
+            continue
+
+        computer = random.choice(choices)
+        print(f"You chose {player}; the computer chose {computer}.")
+
+        if player == computer:
+            print("It's a tie!")
+        elif (player, computer) in (("rock", "scissors"), ("paper", "rock"), ("scissors", "paper")):
+            player_score += 1
+            print("You win this round!")
+        else:
+            computer_score += 1
+            print("The computer wins this round!")
+
+        print(f"Score — You: {player_score} | Computer: {computer_score}\n")
+
+    print("Game over!")
+    print(f"Final score — You: {player_score} | Computer: {computer_score}")
+
+
+if __name__ == "__main__":
+    main()
