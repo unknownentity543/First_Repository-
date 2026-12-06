@@ -11,6 +11,8 @@ class RockPaperScissors:
         self.choices = ("rock", "paper", "scissors")
         self.player_score = 0
         self.computer_score = 0
+        self.ties = 0
+        self.rounds_played = 0
 
         tk.Label(root, text="Rock Paper Scissors", font=("Arial", 18, "bold")).pack(pady=(15, 5))
         tk.Label(root, text="Choose your move:", font=("Arial", 12)).pack(pady=5)
@@ -28,18 +30,24 @@ class RockPaperScissors:
         self.result_label = tk.Label(root, text="", font=("Arial", 12), justify=tk.CENTER)
         self.result_label.pack(pady=10)
 
-        self.score_label = tk.Label(root, text=self.score_text(), font=("Arial", 12, "bold"))
+        self.score_label = tk.Label(root, text=self.score_text(), font=("Arial", 12, "bold"), justify=tk.CENTER)
         self.score_label.pack(pady=5)
 
         tk.Button(root, text="Quit", width=10, command=root.destroy).pack(pady=(10, 15))
 
     def score_text(self):
-        return f"You: {self.player_score}    Computer: {self.computer_score}"
+        return (
+            f"Scoreboard — Rounds played: {self.rounds_played}\n"
+            f"Player wins: {self.player_score}    "
+            f"Computer wins: {self.computer_score}    Ties: {self.ties}"
+        )
 
     def play_round(self, player):
         computer = random.choice(self.choices)
+        self.rounds_played += 1
 
         if player == computer:
+            self.ties += 1
             outcome = "It's a tie!"
         elif (player, computer) in (("rock", "scissors"), ("paper", "rock"), ("scissors", "paper")):
             self.player_score += 1
