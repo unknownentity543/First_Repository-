@@ -10,7 +10,9 @@ class Calculator:
         self.display_value = tk.StringVar(value="0")
         self.first_operand = None
         self.pending_operator = None
-        self.start_new_number = True
+        self.waiting_for_operand = True
+        self.last_operand = None
+        self.last_operator = None
 
         display = tk.Entry(
             root,
@@ -60,17 +62,28 @@ class Calculator:
 
     def input_digit(self, digit):
         current = self.display_value.get()
-        if self.start_new_number or current == "0":
+
+        if current == "Cannot divide by zero":
+            self.clear()
+            current = "0"
+
+        if self.waiting_for_operand or current == "0":
             self.display_value.set(digit)
         else:
             self.display_value.set(current + digit)
-        self.start_new_number = False
+
+        self.waiting_for_operand = False
 
     def input_decimal(self):
         current = self.display_value.get()
-        if self.start_new_number:
+
+        if current == "Cannot divide by zero":
+            self.clear()
+            current = "0"
+
+        if self.waiting_for_operand:
             self.display_value.set("0.")
-            self.start_new_number = False
+            self.waiting_for_operand = False
         elif "." not in current:
             self.display_value.set(current + ".")
 
@@ -80,40 +93,73 @@ class Calculator:
         except ValueError:
             return
 
-        if self.pending_operator is not None and not self.start_new_number:
-            result = self.apply_operation(self.first_operand, current_value, self.pending_operator)
+        if (
+            self.pending_operator is not None
+            and not self.waiting_for_operand
+        ):
+            result = self.apply_operation(
+                self.first_operand,
+                current_value,
+                self.pending_operator,
+            )
             if result is None:
                 self.show_error()
                 return
+
             self.display_value.set(self.format_result(result))
             current_value = result
 
         self.first_operand = current_value
         self.pending_operator = operation
-        self.start_new_number = True
+        self.waiting_for_operand = True
+        self.last_operand = None
+        self.last_operator = None
 
     def calculate_result(self):
         if self.pending_operator is None or self.first_operand is None:
             return
 
+        if self.waiting_for_operand:
+            second_operand = (
+                self.last_operand
+                if self.last_operand is not None
+                else self.first_operand
+            )
+            operator = (
+                self.last_operator
+                if self.last_operator is not None
+                else self.pending_operator
+            )
+        else:
+            try:
+                second_operand = float(self.display_value.get())
+            except ValueError:
+                return
+
+            operator = self.pending_operator
+            self.last_operand = second_operand
+            self.last_operator = operator
+
         try:
-            second_operand = float(self.display_value.get())
+            first_operand = float(self.display_value.get())
+            if self.waiting_for_operand:
+                first_operand = self.first_operand
         except ValueError:
             return
 
         result = self.apply_operation(
-            self.first_operand,
+            first_operand,
             second_operand,
-            self.pending_operator,
+            operator,
         )
         if result is None:
             self.show_error()
             return
 
         self.display_value.set(self.format_result(result))
-        self.first_operand = None
+        self.first_operand = result
         self.pending_operator = None
-        self.start_new_number = True
+        self.waiting_for_operand = True
 
     @staticmethod
     def apply_operation(first, second, operation):
@@ -137,13 +183,17 @@ class Calculator:
         self.display_value.set("Cannot divide by zero")
         self.first_operand = None
         self.pending_operator = None
-        self.start_new_number = True
+        self.waiting_for_operand = True
+        self.last_operand = None
+        self.last_operator = None
 
     def clear(self):
         self.display_value.set("0")
         self.first_operand = None
         self.pending_operator = None
-        self.start_new_number = True
+        self.waiting_for_operand = True
+        self.last_operand = None
+        self.last_operator = None
 
 
 def main():
